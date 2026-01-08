@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CalcSphere - The Future of Calculation</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            max-width: 800px;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            background: linear-gradient(to right, #00dbde, #fc00ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 10px;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+        }
+
+        .tagline {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 40px;
+            width: 100%;
+            max-width: 1400px;
+        }
+
+        /* 3D Sphere Calculator */
+        .sphere-container {
+            perspective: 1000px;
+            width: 400px;
+            height: 400px;
+            position: relative;
+        }
+
+        .sphere {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            animation: rotateSphere 40s infinite linear;
+        }
+
+        .sphere-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            backface-visibility: visible;
+            background: rgba(20, 20, 40, 0.7);
+            box-shadow: inset 0 0 50px rgba(0, 255, 255, 0.3),
+                        0 0 60px rgba(0, 200, 255, 0.4);
+            border: 2px solid rgba(100, 200, 255, 0.2);
+            overflow: hidden;
+        }
+
+        /* Different faces of the sphere */
+        .face-front { transform: translateZ(200px); }
+        .face-back { transform: rotateY(180deg) translateZ(200px); }
+        .face-top { transform: rotateX(90deg) translateZ(200px); }
+        .face-bottom { transform: rotateX(-90deg) translateZ(200px); }
+        .face-right { transform: rotateY(90deg) translateZ(200px); }
+        .face-left { transform: rotateY(-90deg) translateZ(200px); }
+
+        .display-container {
+            width: 90%;
+            margin: 0 auto;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 15px;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.2);
+            text-align: right;
+        }
+
+        .previous-operand {
+            min-height: 24px;
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.7);
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .current-operand {
+            min-height: 60px;
+            font-size: 2.5rem;
+            font-weight: bold;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: #00ffea;
+        }
+
+        .sphere-controls {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            width: 90%;
+            margin-top: 20px;
+        }
+
+        .sphere-btn {
+            height: 60px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(30, 30, 60, 0.9);
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .sphere-btn:hover {
+            transform: translateY(-5px);
+            background: rgba(50, 50, 100, 0.9);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .sphere-btn:active {
+            transform: translateY(0);
+        }
+
+        .operator {
+            background: rgba(0, 150, 255, 0.8);
+        }
+
+        .equals {
+            background: linear-gradient(45deg, #00ff88, #00ccff);
+            grid-column: span 2;
+            border-radius: 30px;
+        }
+
+        .clear {
+            background: rgba(255, 50, 50, 0.8);
+        }
+
+        /* Control Panel */
+        .control-panel {
+            width: 400px;
+            background: rgba(20, 20, 40, 0.8);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(0, 200, 255, 0.3);
+        }
+
+        .panel-title {
+            font-size: 1.8rem;
+            text-align: center;
+            margin-bottom: 25px;
+            color: #00ffea;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .mode-selector {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .mode-btn {
+            padding: 15px;
+            border-radius: 12px;
+            border: none;
+            background: rgba(40, 40, 80, 0.8);
+            color: white;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .mode-btn:hover {
+            background: rgba(60, 60, 120, 0.9);
+            transform: translateX(5px);
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(to right, #00dbde, #fc00ff);
+            box-shadow: 0 0 15px rgba(252, 0, 255, 0.5);
+        }
+
+        .accessibility-features {
+            margin-top: 30px;
+        }
+
+        .feature {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .feature label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.1rem;
+        }
+
+        .feature i {
+            color: #00ffea;
+            font-size: 1.2rem;
+        }
+
+        .slider {
+            -webkit-appearance: none;
+            width: 60%;
+            height: 10px;
+            border-radius: 5px;
+            background: rgba(100, 100, 150, 0.8);
+            outline: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #00ffea;
+            cursor: pointer;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 30px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(100, 100, 150, 0.8);
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background-color: #00ffea;
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(30px);
+        }
+
+        /* History Panel */
+        .history-panel {
+            width: 400px;
+            background: rgba(20, 20, 40, 0.8);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(0, 200, 255, 0.3);
+        }
+
+        .history-title {
+            font-size: 1.8rem;
+            text-align: center;
+            margin-bottom: 25px;
+            color: #00ffea;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .history-list {
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .history-item {
+            padding: 15px;
+            margin-bottom: 15px;
+            background: rgba(40, 40, 80, 0.6);
+            border-radius: 10px;
+            border-left: 4px solid #00ffea;
+        }
+
+        .history-expression {
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+
+        .history-result {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #00ffea;
+            text-align: right;
+        }
+
+        .clear-history {
+            width: 100%;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 10px;
+            border: none;
+            background: rgba(255, 50, 50, 0.8);
+            color: white;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .clear-history:hover {
+            background: rgba(255, 80, 80, 0.9);
+        }
+
+        /* Instructions */
+        .instructions {
+            max-width: 800px;
+            margin-top: 40px;
+            background: rgba(20, 20, 40, 0.8);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(0, 200, 255, 0.3);
+        }
+
+        .instructions h3 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: #00ffea;
+            text-align: center;
+        }
+
+        .instruction-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .instruction-item {
+            padding: 15px;
+            background: rgba(40, 40, 80, 0.6);
+            border-radius: 10px;
+        }
+
+        .instruction-item h4 {
+            color: #00ffea;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Footer */
+        footer {
+            margin-top: 40px;
+            text-align: center;
+            padding: 20px;
+            color: rgba(255, 255, 255, 0.7);
+            width: 100%;
+        }
+
+        /* Animations */
+        @keyframes rotateSphere {
+            0% { transform: rotateX(0) rotateY(0); }
+            100% { transform: rotateX(360deg) rotateY(360deg); }
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 10px rgba(0, 255, 255, 0.5); }
+            50% { box-shadow: 0 0 25px rgba(0, 255, 255, 0.8); }
+            100% { box-shadow: 0 0 10px rgba(0, 255, 255, 0.5); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .container {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .sphere-container, .control-panel, .history-panel {
+                width: 500px;
+                max-width: 90vw;
+            }
+            
+            .sphere-container {
+                height: 500px;
+            }
+            
+            .sphere-face {
+                border-radius: 50%;
+            }
+            
+            .face-front { transform: translateZ(250px); }
+            .face-back { transform: rotateY(180deg) translateZ(250px); }
+            .face-top { transform: rotateX(90deg) translateZ(250px); }
+            .face-bottom { transform: rotateX(-90deg) translateZ(250px); }
+            .face-right { transform: rotateY(90deg) translateZ(250px); }
+            .face-left { transform: rotateY(-90deg) translateZ(250px); }
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .sphere-container {
+                height: 350px;
+            }
+            
+            .face-front { transform: translateZ(175px); }
+            .face-back { transform: rotateY(180deg) translateZ(175px); }
+            .face-top { transform: rotateX(90deg) translateZ(175px); }
+            .face-bottom { transform: rotateX(-90deg) translateZ(175px); }
+            .face-right { transform: rotateY(90deg) translateZ(175px); }
+            .face-left { transform: rotateY(-90deg) translateZ(175px); }
+            
+            .sphere-btn {
+                height: 50px;
+                font-size: 1.3rem;
+            }
+            
+            .current-operand {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>CalcSphere</h1>
+        <p class="tagline">The world's first 3D spherical calculator - Revolutionizing calculation for everyone</p>
+    </div>
+
+    <div class="container">
+        <!-- 3D Sphere Calculator -->
+        <div class="sphere-container">
+            <div class="sphere">
+                <!-- Front Face (Main Calculator) -->
+                <div class="sphere-face face-front">
+                    <div class="display-container">
+                        <div class="previous-operand"></div>
+                        <div class="current-operand">0</div>
+                    </div>
+                    <div class="sphere-controls">
+                        <button class="sphere-btn clear" data-action="clear">C</button>
+                        <button class="sphere-btn" data-action="backspace"><i class="fas fa-backspace"></i></button>
+                        <button class="sphere-btn operator" data-action="divide">/</button>
+                        <button class="sphere-btn operator" data-action="multiply">×</button>
+                        
+                        <button class="sphere-btn" data-number="7">7</button>
+                        <button class="sphere-btn" data-number="8">8</button>
+                        <button class="sphere-btn" data-number="9">9</button>
+                        <button class="sphere-btn operator" data-action="subtract">-</button>
+                        
+                        <button class="sphere-btn" data-number="4">4</button>
+                        <button class="sphere-btn" data-number="5">5</button>
+                        <button class="sphere-btn" data-number="6">6</button>
+                        <button class="sphere-btn operator" data-action="add">+</button>
+                        
+                        <button class="sphere-btn" data-number="1">1</button>
+                        <button class="sphere-btn" data-number="2">2</button>
+                        <button class="sphere-btn" data-number="3">3</button>
+                        <button class="sphere-btn" data-action="percentage">%</button>
+                        
+                        <button class="sphere-btn" data-number="0">0</button>
+                        <button class="sphere-btn" data-action="decimal">.</button>
+                        <button class="sphere-btn equals pulse" data-action="equals">=</button>
+                    </div>
+                </div>
+                
+                <!-- Other faces would contain additional functions in a full implementation -->
+                <div class="sphere-face face-back"></div>
+                <div class="sphere-face face-top"></div>
+                <div class="sphere-face face-bottom"></div>
+                <div class="sphere-face face-right"></div>
+                <div class="sphere-face face-left"></div>
+            </div>
+        </div>
+
+        <!-- Control Panel -->
+        <div class="control-panel">
+            <h2 class="panel-title"><i class="fas fa-sliders-h"></i> Control Panel</h2>
+            
+            <div class="mode-selector">
+                <button class="mode-btn active" data-mode="basic">
+                    <i class="fas fa-calculator"></i>
+                    <span>Basic Mode</span>
+                </button>
+                <button class="mode-btn" data-mode="scientific">
+                    <i class="fas fa-atom"></i>
+                    <span>Scientific Mode</span>
+                </button>
+                <button class="mode-btn" data-mode="programmer">
+                    <i class="fas fa-code"></i>
+                    <span>Programmer Mode</span>
+                </button>
+                <button class="mode-btn" data-mode="graphing">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Graphing Mode</span>
+                </button>
+            </div>
+            
+            <div class="accessibility-features">
+                <h3><i class="fas fa-universal-access"></i> Accessibility</h3>
+                
+                <div class="feature">
+                    <label>
+                        <i class="fas fa-text-height"></i>
+                        <span>Font Size</span>
+                    </label>
+                    <input type="range" min="12" max="36" value="16" class="slider" id="fontSize">
+                </div>
+                
+                <div class="feature">
+                    <label>
+                        <i class="fas fa-palette"></i>
+                        <span>High Contrast</span>
+                    </label>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="highContrast">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                
+                <div class="feature">
+                    <label>
+                        <i class="fas fa-volume-up"></i>
+                        <span>Sound Feedback</span>
+                    </label>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="soundFeedback" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                
+                <div class="feature">
+                    <label>
+                        <i class="fas fa-rotate"></i>
+                        <span>Sphere Rotation</span>
+                    </label>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="sphereRotation" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- History Panel -->
+        <div class="history-panel">
+            <h2 class="history-title"><i class="fas fa-history"></i> Calculation History</h2>
+            <div class="history-list" id="historyList">
+                <!-- History items will be added here by JavaScript -->
+                <div class="history-item">
+                    <div class="history-expression">12 + 45</div>
+                    <div class="history-result">57</div>
+                </div>
+                <div class="history-item">
+                    <div class="history-expression">√144</div>
+                    <div class="history-result">12</div>
+                </div>
+                <div class="history-item">
+                    <div class="history-expression">π × 5²</div>
+                    <div class="history-result">78.54</div>
+                </div>
+            </div>
+            <button class="clear-history" id="clearHistory">Clear History</button>
+        </div>
+    </div>
+
+    <!-- Instructions -->
+    <div class="instructions">
+        <h3><i class="fas fa-info-circle"></i> How to Use CalcSphere</h3>
+        <div class="instruction-grid">
+            <div class="instruction-item">
+                <h4><i class="fas fa-mouse-pointer"></i> Interactive 3D Sphere</h4>
+                <p>The calculator is presented as a 3D sphere that rotates continuously. Click on any button to perform calculations. The sphere can be paused using the control panel.</p>
+            </div>
+            <div class="instruction-item">
+                <h4><i class="fas fa-universal-access"></i> Accessibility Features</h4>
+                <p>Adjust font size, enable high contrast mode, sound feedback, and control sphere rotation to make the calculator usable for everyone.</p>
+            </div>
+            <div class="instruction-item">
+                <h4><i class="fas fa-history"></i> Calculation History</h4>
+                <p>All your calculations are saved in the history panel. You can clear them anytime with the clear button.</p>
+            </div>
+            <div class="instruction-item">
+                <h4><i class="fas fa-exchange-alt"></i> Multiple Modes</h4>
+                <p>Switch between Basic, Scientific, Programmer, and Graphing modes for different calculation needs (additional modes require full implementation).</p>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>CalcSphere &copy; 2023 - A revolutionary web calculator designed for universal accessibility</p>
+        <p>Created with 20 years of development experience to shock the world</p>
+    </footer>
+
+    <script>
+        // Calculator State
+        let currentOperand = '0';
+        let previousOperand = '';
+        let operation = null;
+        let calculationHistory = [];
+        let sphereRotationEnabled = true;
+
+        // DOM Elements
+        const currentOperandElement = document.querySelector('.current-operand');
+        const previousOperandElement = document.querySelector('.previous-operand');
+        const historyListElement = document.getElementById('historyList');
+        const sphereElement = document.querySelector('.sphere');
+        const clearHistoryButton = document.getElementById('clearHistory');
+        const fontSizeSlider = document.getElementById('fontSize');
+        const highContrastToggle = document.getElementById('highContrast');
+        const soundFeedbackToggle = document.getElementById('soundFeedback');
+        const sphereRotationToggle = document.getElementById('sphereRotation');
+        const modeButtons = document.querySelectorAll('.mode-btn');
+
+        // Initialize
+        function init() {
+            // Load history from localStorage
+            const savedHistory = localStorage.getItem('calcSphereHistory');
+            if (savedHistory) {
+                calculationHistory = JSON.parse(savedHistory);
+                updateHistoryDisplay();
+            }
+            
+            // Load settings from localStorage
+            loadSettings();
+            
+            // Set up event listeners
+            setupEventListeners();
+            
+            // Update display
+            updateDisplay();
+        }
+
+        // Set up event listeners
+        function setupEventListeners() {
+            // Number buttons
+            document.querySelectorAll('[data-number]').forEach(button => {
+                button.addEventListener('click', () => {
+                    appendNumber(button.getAttribute('data-number'));
+                    playClickSound();
+                });
+            });
+
+            // Operation buttons
+            document.querySelectorAll('[data-action]').forEach(button => {
+                button.addEventListener('click', () => {
+                    const action = button.getAttribute('data-action');
+                    handleAction(action);
+                    playClickSound();
+                });
+            });
+
+            // Operator buttons
+            document.querySelectorAll('.operator').forEach(button => {
+                button.addEventListener('click', () => {
+                    const action = button.getAttribute('data-action');
+                    chooseOperation(action);
+                    playClickSound();
+                });
+            });
+
+            // Clear history button
+            clearHistoryButton.addEventListener('click', clearHistory);
+
+            // Settings controls
+            fontSizeSlider.addEventListener('input', updateFontSize);
+            highContrastToggle.addEventListener('change', toggleHighContrast);
+            soundFeedbackToggle.addEventListener('change', toggleSoundFeedback);
+            sphereRotationToggle.addEventListener('change', toggleSphereRotation);
+
+            // Mode buttons
+            modeButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    // Remove active class from all buttons
+                    modeButtons.forEach(btn => btn.classList.remove('active'));
+                    // Add active class to clicked button
+                    button.classList.add('active');
+                    
+                    // Show notification about mode change
+                    const mode = button.getAttribute('data-mode');
+                    showNotification(`Switched to ${mode} mode`);
+                });
+            });
+
+            // Keyboard support
+            document.addEventListener('keydown', event => {
+                const key = event.key;
+                
+                // Numbers
+                if (/^[0-9]$/.test(key)) {
+                    appendNumber(key);
+                    playClickSound();
+                }
+                
+                // Operators
+                else if (['+', '-', '*', '/'].includes(key)) {
+                    chooseOperation(key === '*' ? 'multiply' : 
+                                  key === '/' ? 'divide' : 
+                                  key === '+' ? 'add' : 'subtract');
+                    playClickSound();
+                }
+                
+                // Decimal point
+                else if (key === '.') {
+                    appendDecimal();
+                    playClickSound();
+                }
+                
+                // Equals or Enter
+                else if (key === '=' || key === 'Enter') {
+                    compute();
+                    playClickSound();
+                }
+                
+                // Clear or Escape
+                else if (key === 'Escape' || key === 'Delete') {
+                    clear();
+                    playClickSound();
+                }
+                
+                // Backspace
+                else if (key === 'Backspace') {
+                    deleteLast();
+                    playClickSound();
+                }
+                
+                // Percentage
+                else if (key === '%') {
+                    handlePercentage();
+                    playClickSound();
+                }
+            });
+        }
+
+        // Calculator Functions
+        function appendNumber(number) {
+            if (currentOperand === '0' || currentOperand === 'Error') {
+                currentOperand = number;
+            } else {
+                currentOperand += number;
+            }
+            updateDisplay();
+        }
+
+        function appendDecimal() {
+            if (currentOperand === 'Error') {
+                currentOperand = '0.';
+            } else if (!currentOperand.includes('.')) {
+                currentOperand += '.';
+            }
+            updateDisplay();
+        }
+
+        function chooseOperation(op) {
+            if (currentOperand === 'Error') return;
+            
+            if (previousOperand !== '') {
+                compute();
+            }
+            
+            operation = op;
+            previousOperand = currentOperand;
+            currentOperand = '';
+            updateDisplay();
+        }
+
+        function compute() {
+            let computation;
+            const prev = parseFloat(previousOperand);
+            const current = parseFloat(currentOperand);
+            
+            if (isNaN(prev) || isNaN(current)) return;
+            
+            try {
+                switch (operation) {
+                    case 'add':
+                        computation = prev + current;
+                        break;
+                    case 'subtract':
+                        computation = prev - current;
+                        break;
+                    case 'multiply':
+                        computation = prev * current;
+                        break;
+                    case 'divide':
+                        if (current === 0) {
+                            throw new Error('Division by zero');
+                        }
+                        computation = prev / current;
+                        break;
+                    case 'percentage':
+                        computation = prev * (current / 100);
+                        break;
+                    default:
+                        return;
+                }
+                
+                // Add to history
+                addToHistory(previousOperand, currentOperand, operation, computation);
+                
+                // Update operands
+                currentOperand = computation.toString();
+                operation = null;
+                previousOperand = '';
+                
+                updateDisplay();
+            } catch (error) {
+                currentOperand = 'Error';
+                operation = null;
+                previousOperand = '';
+                updateDisplay();
+            }
+        }
+
+        function handleAction(action) {
+            switch (action) {
+                case 'clear':
+                    clear();
+                    break;
+                case 'backspace':
+                    deleteLast();
+                    break;
+                case 'equals':
+                    compute();
+                    break;
+                case 'decimal':
+                    appendDecimal();
+                    break;
+                case 'percentage':
+                    handlePercentage();
+                    break;
+            }
+        }
+
+        function clear() {
+            currentOperand = '0';
+            previousOperand = '';
+            operation = null;
+            updateDisplay();
+        }
+
+        function deleteLast() {
+            if (currentOperand === 'Error') {
+                currentOperand = '0';
+            } else if (currentOperand.length > 1) {
+                currentOperand = currentOperand.slice(0, -1);
+            } else {
+                currentOperand = '0';
+            }
+            updateDisplay();
+        }
+
+        function handlePercentage() {
+            if (currentOperand === 'Error') return;
+            
+            const current = parseFloat(currentOperand);
+            if (isNaN(current)) return;
+            
+            currentOperand = (current / 100).toString();
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            currentOperandElement.textContent = currentOperand;
+            
+            if (operation != null) {
+                const operatorSymbols = {
+                    'add': '+',
+                    'subtract': '-',
+                    'multiply': '×',
+                    'divide': '÷',
+                    'percentage': '%'
+                };
+                previousOperandElement.textContent = `${previousOperand} ${operatorSymbols[operation] || ''}`;
+            } else {
+                previousOperandElement.textContent = previousOperand;
+            }
+            
+            // Save current state to localStorage
+            saveState();
+        }
+
+        // History Functions
+        function addToHistory(prev, current, op, result) {
+            const operatorSymbols = {
+                'add': '+',
+                'subtract': '-',
+                'multiply': '×',
+                'divide': '÷',
+                'percentage': '%'
+            };
+            
+            const expression = `${prev} ${operatorSymbols[op] || ''} ${current}`;
+            
+            calculationHistory.unshift({
+                expression: expression,
+                result: result
+            });
+            
+            // Keep only last 20 calculations
+            if (calculationHistory.length > 20) {
+                calculationHistory.pop();
+            }
+            
+            updateHistoryDisplay();
+            saveHistory();
+        }
+
+        function updateHistoryDisplay() {
+            historyListElement.innerHTML = '';
+            
+            calculationHistory.forEach(item => {
+                const historyItem = document.createElement('div');
+                historyItem.className = 'history-item';
+                historyItem.innerHTML = `
+                    <div class="history-expression">${item.expression}</div>
+                    <div class="history-result">${item.result}</div>
+                `;
+                historyListElement.appendChild(historyItem);
+            });
+        }
+
+        function clearHistory() {
+            calculationHistory = [];
+            updateHistoryDisplay();
+            saveHistory();
+            showNotification('History cleared');
+        }
+
+        // Settings Functions
+        function loadSettings() {
+            // Font size
+            const savedFontSize = localStorage.getItem('calcSphereFontSize');
+            if (savedFontSize) {
+                fontSizeSlider.value = savedFontSize;
+                updateFontSize();
+            }
+            
+            // High contrast
+            const savedHighContrast = localStorage.getItem('calcSphereHighContrast');
+            if (savedHighContrast) {
+                highContrastToggle.checked = savedHighContrast === 'true';
+                toggleHighContrast();
+            }
+            
+            // Sound feedback
+            const savedSoundFeedback = localStorage.getItem('calcSphereSoundFeedback');
+            if (savedSoundFeedback) {
+                soundFeedbackToggle.checked = savedSoundFeedback === 'true';
+            }
+            
+            // Sphere rotation
+            const savedSphereRotation = localStorage.getItem('calcSphereRotation');
+            if (savedSphereRotation) {
+                sphereRotationToggle.checked = savedSphereRotation === 'true';
+                toggleSphereRotation();
+            }
+        }
+
+        function updateFontSize() {
+            const fontSize = fontSizeSlider.value;
+            document.documentElement.style.fontSize = `${fontSize}px`;
+            localStorage.setItem('calcSphereFontSize', fontSize);
+        }
+
+        function toggleHighContrast() {
+            if (highContrastToggle.checked) {
+                document.body.style.filter = 'contrast(1.5) brightness(1.1)';
+            } else {
+                document.body.style.filter = 'none';
+            }
+            localStorage.setItem('calcSphereHighContrast', highContrastToggle.checked);
+        }
+
+        function toggleSoundFeedback() {
+            localStorage.setItem('calcSphereSoundFeedback', soundFeedbackToggle.checked);
+        }
+
+        function toggleSphereRotation() {
+            sphereRotationEnabled = sphereRotationToggle.checked;
+            
+            if (sphereRotationEnabled) {
+                sphereElement.style.animationPlayState = 'running';
+            } else {
+                sphereElement.style.animationPlayState = 'paused';
+            }
+            
+            localStorage.setItem('calcSphereRotation', sphereRotationEnabled);
+        }
+
+        // Utility Functions
+        function playClickSound() {
+            if (!soundFeedbackToggle.checked) return;
+            
+            // Create a simple click sound using the Web Audio API
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.value = 800;
+                oscillator.type = 'sine';
+                
+                gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.1);
+            } catch (error) {
+                // Fallback if Web Audio API is not supported
+                console.log("Sound feedback not supported in this browser");
+            }
+        }
+
+        function showNotification(message) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.textContent = message;
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: rgba(0, 200, 255, 0.9);
+                color: white;
+                padding: 15px 25px;
+                border-radius: 10px;
+                z-index: 1000;
+                font-weight: bold;
+                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+                animation: fadeInOut 3s ease-in-out;
+            `;
+            
+            // Add styles for the animation
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes fadeInOut {
+                    0% { opacity: 0; transform: translateY(-20px); }
+                    15% { opacity: 1; transform: translateY(0); }
+                    85% { opacity: 1; transform: translateY(0); }
+                    100% { opacity: 0; transform: translateY(-20px); }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            // Add to document
+            document.body.appendChild(notification);
+            
+            // Remove after animation completes
+            setTimeout(() => {
+                document.body.removeChild(notification);
+                document.head.removeChild(style);
+            }, 3000);
+        }
+
+        // Save state to localStorage
+        function saveState() {
+            const state = {
+                currentOperand,
+                previousOperand,
+                operation
+            };
+            localStorage.setItem('calcSphereState', JSON.stringify(state));
+        }
+
+        function saveHistory() {
+            localStorage.setItem('calcSphereHistory', JSON.stringify(calculationHistory));
+        }
+
+        // Initialize the calculator
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
